@@ -4,7 +4,7 @@ export type LineState = 'Unmatched' | 'Matched' | 'Suspense' | 'Excluded'
 export interface Charge {
     id: string, 
     labId: string,
-    claimID: string,
+    claimId: string,
     code: string,
     dateOfService : string, 
     amount : string
@@ -32,8 +32,40 @@ export interface Line {
     paid: string, 
     adjustments : string, 
     state : LineState, 
-    allocation: [],
+    allocations: Allocation[],
     reasons?: string,
     remark?: string,
     version: number
+}
+
+export interface BatchSummaryResponse {
+  batch: Batch;
+  totals: Record<LineState, string>;
+  canPost: boolean;
+}
+
+export type ApiErrorCode =
+  | 'bad_request'
+  | 'not_found'
+  | 'batch_posted'
+  | 'stale_version'
+  | 'validation';
+
+export interface ProblemDetails {
+  type: string;
+  title: string;
+  status: number;
+  code: ApiErrorCode;
+  current?: Line;
+  errors?: Record<string, string[]>;
+}
+
+export class ApiClientError extends Error {
+  public readonly problem: ProblemDetails;
+
+  constructor(problem: ProblemDetails) {
+    super(problem.title);
+    this.name = 'ApiClientError';
+    this.problem = problem;
+  }
 }
