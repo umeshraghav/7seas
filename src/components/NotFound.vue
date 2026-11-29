@@ -1,0 +1,3 @@
+<template>
+    Invalid URL
+    </template>
