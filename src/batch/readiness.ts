@@ -28,7 +28,7 @@ export function readiness(batch: Batch, lines: Line[]): { ready: boolean, reason
     const diffCents = expectedCents-nonUnmatchedPaidCents;
     if(diffCents!==0)
     {
-        reasons.push(`Totals differ ${formatCents(Math.abs(diffCents))}`)
+        reasons.push(`“Totals differ by ${formatCents(Math.abs(diffCents))}`)
     }
     return{
         ready: reasons.length===0,

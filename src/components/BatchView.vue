@@ -1,5 +1,9 @@
 <template>
     <div>
-        Batch View
+        <BatchHeader />
+        Batch Viewsss
     </div>
-    </template>
+</template>
+<script setup lang="ts">
+import BatchHeader from './BatchHeader.vue';
+</script>
