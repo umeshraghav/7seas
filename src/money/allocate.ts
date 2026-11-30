@@ -1,67 +1,67 @@
 export interface ChargeInput {
-    id : string;
-    amountCents: number;
+  id: string;
+  amountCents: number;
 }
+
 export interface AllocationCents {
-    chargeId: string,
-    amountCents :number
+  chargeId: string;
+  amountCents: number;
 }
 
+export function allocate(
+  paidCents: number,
+  charges: ChargeInput[]
+): AllocationCents[] {
+  if (charges.length === 0) {
+    throw new Error('Cannot allocate to empty charges list');
+  }
 
-export function allocate (paidCents:number, charges: ChargeInput[]): AllocationCents[]{
+  if (charges.length === 1) {
+    return [{ chargeId: charges[0].id, amountCents: paidCents }];
+  }
 
-    //charges should not be empty
-    if(charges.length===0 || charges.some(charge => !charge.id.trim()) || new Set(charges.map(charge=>charge.id)).size!==charges.length) 
-    {
-        throw new Error('Invalid Charges')
+  const sign = paidCents < 0 ? -1 : 1;
+  const absPaid = BigInt(Math.abs(paidCents));
+
+  const totalChargeWeight = charges.reduce(
+    (sum, c) => sum + BigInt(Math.abs(c.amountCents)),
+    0n
+  );
+
+  
+  const items = charges.map((c, index) => {
+    const weight = BigInt(Math.abs(c.amountCents));
+    const baseShare =
+      totalChargeWeight === 0n ? 0 : Number((absPaid * weight) / totalChargeWeight);
+    return {
+      chargeId: c.id,
+      amountCents: Math.abs(c.amountCents),
+      baseShare,
+      index
+    };
+  });
+
+  const allocatedAbsSum = items.reduce((sum, item) => sum + item.baseShare, 0);
+  let remainder = Math.abs(paidCents) - allocatedAbsSum;
+  const sortedForRemainder = [...items].sort((a, b) => {
+    if (b.amountCents !== a.amountCents) {
+      return b.amountCents - a.amountCents;
     }
-    if(charges.length===1)
-    {
-        return[{chargeId:charges[0]!.id, amountCents: paidCents}]
-    }
+    if (a.chargeId < b.chargeId) return -1;
+    if (a.chargeId > b.chargeId) return 1;
+    return 0;
+  });
 
-    const totalAmount = charges.reduce((sum, charge)=>sum + Math.abs(charge.amountCents),0)
+  for (let i = 0; i < remainder; i++) {
+    sortedForRemainder[i % sortedForRemainder.length].baseShare += 1;
+  }
 
-
-    if(totalAmount===0)
-    {
-        throw new Error('Invalid Charges')
-    }
-
-    const absPaid = Math.abs(paidCents)
-
-    const allocations = charges.map(charge=>{
-        const exactShare = (paidCents * Math.abs(charge.amountCents))/ totalAmount;
-        return {
-            chargeId: charge.id,
-            amountCents : Math.floor(exactShare),
-            remainder : exactShare-Math.floor(exactShare),
-            chargeAmount : Math.abs(charge.amountCents)
-        }
-    });
-
-    //leftover cents
-
-    const allocatedTotal = allocations.reduce((sum,allocation)=> sum+allocation.amountCents,0)
-
-    const leftover = absPaid-allocatedTotal;
-
-    const sorted = [...allocations].sort((a,b)=>{
-        if(a.chargeAmount!== b.chargeAmount){
-            return b.chargeAmount-a.chargeAmount
-        }
-        return a.chargeId< b.chargeId?-1 : a.chargeId>b.chargeId?1:0
-    })
-
-    for(let i=0; i<leftover;i++)
-    {
-        sorted[i]!.amountCents +=1;
-    }
-//Sign
-const sign = Math.sign(paidCents)
-
-    return allocations.map(allocation =>({
-        chargeId: allocation.chargeId,
-        amountCents: allocation.amountCents * sign
-    }));
+   
+  return items.map((item) => {
+    const signed = sign * item.baseShare;
+    return {
+      chargeId: item.chargeId,
+      amountCents: signed === 0 ? 0 : signed
+    };
+  });
 }

@@ -3,7 +3,7 @@ import type {
   Charge,
   Line
 } from '../types';
-import { mockServer } from './mockServer';
+import { mockServer } from './mockserver';
 
 export const apiClient = {
   getBatch(batchId: string, signal?: AbortSignal): Promise<BatchSummaryResponse> {

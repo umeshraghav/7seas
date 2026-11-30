@@ -1,41 +1,42 @@
-export type BatchStatus = 'Open' | 'Posted'
-export type LineState = 'Unmatched' | 'Matched' | 'Suspense' | 'Excluded'
+export type BatchStatus = 'Open' | 'Posted';
+export type LineState = 'Unmatched' | 'Matched' | 'Suspense' | 'Excluded';
 
 export interface Charge {
-    id: string, 
-    labId: string,
-    claimId: string,
-    code: string,
-    dateOfService : string, 
-    amount : string
+  id: string;
+  labId: string;
+  claimId: string;
+  code: string;
+  dateOfService: string;
+  amount: string;
 }
 
 export interface Batch {
-    id : string, 
-    labId: string,
-    expectedAmount : string, 
-    status : BatchStatus
+  id: string;
+  labId: string;
+  expectedAmount: string;
+  status: BatchStatus;
 }
-export interface Allocation{
-    chargeId: string,
-    amount:string
+
+export interface Allocation {
+  chargeId: string;
+  amount: string;
 }
 
 export interface Line {
-    id: string, 
-    batchId: string,
-    claimId:string, 
-    code : string,
-    originalCode?:string,
-    dateOfService : string, 
-    billed : string, 
-    paid: string, 
-    adjustments : string, 
-    state : LineState, 
-    allocations: Allocation[],
-    reasons?: string,
-    remark?: string,
-    version: number
+  id: string;
+  batchId: string;
+  claimId: string;
+  code: string;
+  originalCode?: string;
+  dateOfService: string;
+  billed: string;
+  paid: string;
+  adjustments: string;
+  state: LineState;
+  allocations: Allocation[];
+  reason?: string;
+  remark?: string;
+  version: number;
 }
 
 export interface BatchSummaryResponse {

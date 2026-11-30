@@ -53,20 +53,9 @@ class MockApiServer {
     mutator: (line: Line) => Line
   ): Line {
     const idx = this.lines.findIndex((l) => l.id === lineId);
-
-    if (idx === -1) {
-      throw new Error(`Line ${lineId} not found`);
-    }
-    const currentLine = this.lines[idx];
-
-    if (!currentLine) {
-      throw new Error(`Line ${lineId} not found`);
-    }
-
-    const updated = mutator(structuredClone(currentLine));
-
+    if (idx === -1) throw new Error(`Line ${lineId} not found`);
+    const updated = mutator(structuredClone(this.lines[idx]));
     this.lines[idx] = updated;
-
     return structuredClone(updated);
   }
 
@@ -112,7 +101,7 @@ class MockApiServer {
     if (this.config.failNextRequest) {
       this.config.failNextRequest = false;
       throw new ApiClientError({
-        type: 'https://sevenseasstrategies.com/problems/injected-failure',
+        type: 'injected-failure',
         title: 'Simulated server failure',
         status: 500,
         code: 'validation',
@@ -136,7 +125,7 @@ class MockApiServer {
     );
     if (!batch) {
       this.problemError({
-        type: 'https://sevenseasstrategies.com/problems/not-found',
+        type: 'not-found',
         title: 'Batch not found',
         status: 404,
         code: 'not_found'
@@ -180,7 +169,7 @@ class MockApiServer {
     );
     if (!batch) {
       this.problemError({
-        type: 'https://sevenseasstrategies.com/problems/not-found',
+        type: 'not-found',
         title: 'Batch not found',
         status: 404,
         code: 'not_found'
@@ -209,7 +198,7 @@ class MockApiServer {
     const trimmed = q.trim();
     if (!trimmed) {
       this.problemError({
-        type: 'https://sevenseasstrategies.com/problems/validation',
+        type: 'validation',
         title: 'Validation failed',
         status: 422,
         code: 'validation',
@@ -246,22 +235,22 @@ class MockApiServer {
     await this.waitAndCheckAbort(signal);
 
     const lineIdx = this.lines.findIndex((l) => l.id === lineId);
-    const currentLine = this.lines[lineIdx];
-    if (!currentLine) {
+    if (lineIdx === -1) {
       this.problemError({
-        type: 'https://sevenseasstrategies.com/problems/not-found',
+        type: 'not-found',
         title: 'Line not found',
         status: 404,
         code: 'not_found'
       });
     }
 
+    const currentLine = this.lines[lineIdx];
     const batch = this.batches.find(
       (b) => b.id === currentLine.batchId && b.labId === this.callerLabId
     );
     if (!batch) {
       this.problemError({
-        type: 'https://sevenseasstrategies.com/problems/not-found',
+        type: 'not-found',
         title: 'Batch not found',
         status: 404,
         code: 'not_found'
@@ -271,7 +260,7 @@ class MockApiServer {
     // R8: Posted batch check
     if (batch.status === 'Posted') {
       this.problemError({
-        type: 'https://sevenseasstrategies.com/problems/batch-posted',
+        type: 'batch-posted',
         title: 'Batch is posted and read-only',
         status: 409,
         code: 'batch_posted'
@@ -281,7 +270,7 @@ class MockApiServer {
     // R6: Stale version check
     if (payload.version !== currentLine.version) {
       this.problemError({
-        type: 'https://sevenseasstrategies.com/problems/stale-version',
+        type: 'stale-version',
         title: 'Line version conflict',
         status: 409,
         code: 'stale_version',
@@ -292,7 +281,7 @@ class MockApiServer {
     // R1: Line validity check
     if (!isLineValid(currentLine)) {
       this.problemError({
-        type: 'https://sevenseasstrategies.com/problems/validation',
+        type: 'validation',
         title: 'Invalid line cannot be matched',
         status: 422,
         code: 'validation',
@@ -306,7 +295,7 @@ class MockApiServer {
     const { chargeIds } = payload;
     if (!Array.isArray(chargeIds) || chargeIds.length === 0) {
       this.problemError({
-        type: 'https://sevenseasstrategies.com/problems/validation',
+        type: 'validation',
         title: 'Validation failed',
         status: 422,
         code: 'validation',
@@ -316,7 +305,7 @@ class MockApiServer {
 
     if (new Set(chargeIds).size !== chargeIds.length) {
       this.problemError({
-        type: 'https://sevenseasstrategies.com/problems/validation',
+        type: 'validation',
         title: 'Validation failed',
         status: 422,
         code: 'validation',
@@ -331,7 +320,7 @@ class MockApiServer {
       );
       if (!ch || ch.claimId !== currentLine.claimId) {
         this.problemError({
-          type: 'https://sevenseasstrategies.com/problems/validation',
+          type: 'validation',
           title: 'Validation failed',
           status: 422,
           code: 'validation',
@@ -354,7 +343,7 @@ class MockApiServer {
     const updated: Line = {
       ...currentLine,
       state: 'Matched',
-      reasons: undefined,
+      reason: undefined,
       allocations: allocCents.map((a) => ({
         chargeId: a.chargeId,
         amount: formatApiCents(a.amountCents)
@@ -378,22 +367,22 @@ class MockApiServer {
     await this.waitAndCheckAbort(signal);
 
     const lineIdx = this.lines.findIndex((l) => l.id === lineId);
-    const currentLine = this.lines[lineIdx];
-    if (!currentLine) {
+    if (lineIdx === -1) {
       this.problemError({
-        type: 'https://sevenseasstrategies.com/problems/not-found',
+        type: 'not-found',
         title: 'Line not found',
         status: 404,
         code: 'not_found'
       });
     }
 
+    const currentLine = this.lines[lineIdx];
     const batch = this.batches.find(
       (b) => b.id === currentLine.batchId && b.labId === this.callerLabId
     );
     if (!batch) {
       this.problemError({
-        type: 'https://sevenseasstrategies.com/problems/not-found',
+        type: 'not-found',
         title: 'Batch not found',
         status: 404,
         code: 'not_found'
@@ -402,7 +391,7 @@ class MockApiServer {
 
     if (batch.status === 'Posted') {
       this.problemError({
-        type: 'https://sevenseasstrategies.com/problems/batch-posted',
+        type: 'batch-posted',
         title: 'Batch is posted and read-only',
         status: 409,
         code: 'batch_posted'
@@ -411,7 +400,7 @@ class MockApiServer {
 
     if (payload.version !== currentLine.version) {
       this.problemError({
-        type: 'https://sevenseasstrategies.com/problems/stale-version',
+        type: 'stale-version',
         title: 'Line version conflict',
         status: 409,
         code: 'stale_version',
@@ -422,7 +411,7 @@ class MockApiServer {
     // R1: Invalid line may ONLY move to Excluded
     if (!isLineValid(currentLine) && payload.state !== 'Excluded') {
       this.problemError({
-        type: 'https://sevenseasstrategies.com/problems/validation',
+        type: 'validation',
         title: 'Validation failed',
         status: 422,
         code: 'validation',
@@ -436,7 +425,7 @@ class MockApiServer {
       const trimmedReason = (payload.reason ?? '').trim();
       if (trimmedReason.length < 1 || trimmedReason.length > 200) {
         this.problemError({
-          type: 'https://sevenseasstrategies.com/problems/validation',
+          type: 'validation',
           title: 'Validation failed',
           status: 422,
           code: 'validation',
@@ -450,7 +439,7 @@ class MockApiServer {
     const updated: Line = {
       ...currentLine,
       state: payload.state,
-      reasons: payload.state === 'Excluded' ? payload.reason?.trim() : undefined,
+      reason: payload.state === 'Excluded' ? payload.reason?.trim() : undefined,
       allocations: [],
       version: currentLine.version + 1
     };

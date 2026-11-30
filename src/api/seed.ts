@@ -1,18 +1,15 @@
-import type { Batch, Charge, Line } from "@/types";
-import { isLineValid } from "@/batch/readiness";
-import { allocate } from "@/money/allocate";
-import { formatApiCents, parseCents } from "@/money/cents";
+import type { Batch, Charge, Line } from '../types';
+import { isLineValid } from '../batch/readiness';
+import { allocate } from '../money/allocate';
+import { formatApiCents, parseCents } from '../money/cents';
 
-export function runAutoMatch(
-  lines: Line[],
-  charges: Charge[],
-  labId: string
-): Line[] {
+export function runAutoMatch(lines: Line[], charges: Charge[], labId: string): Line[] {
   const labCharges = charges.filter((c) => c.labId === labId);
+
   return lines.map((line) => {
     const baseLine: Line = {
       ...line,
-      state: "Unmatched",
+      state: 'Unmatched',
       allocations: [],
       version: 1
     };
@@ -22,7 +19,6 @@ export function runAutoMatch(
     }
 
     const matchCode = baseLine.originalCode ?? baseLine.code;
-
     const candidates = labCharges.filter(
       (c) =>
         c.claimId === baseLine.claimId &&
@@ -31,26 +27,20 @@ export function runAutoMatch(
     );
 
     if (candidates.length === 1) {
-      const candidate = candidates[0]!;
-
       const paidCents = parseCents(baseLine.paid);
-
       const allocs = allocate(paidCents, [
-        {
-          id: candidate.id,
-          amountCents: parseCents(candidate.amount)
-        }
+        { id: candidates[0].id, amountCents: parseCents(candidates[0].amount) }
       ]);
-
       return {
         ...baseLine,
-        state: "Matched",
+        state: 'Matched',
         allocations: allocs.map((a) => ({
           chargeId: a.chargeId,
           amount: formatApiCents(a.amountCents)
         }))
       };
     }
+
     return baseLine;
   });
 }
@@ -61,8 +51,9 @@ export function createInitialSeed(): {
   charges: Charge[];
   lines: Line[];
 } {
-    const callerLabId = 'LAB-A';
-      const charges: Charge[] = [
+  const callerLabId = 'LAB-A';
+
+  const charges: Charge[] = [
     { id: 'CH-11', labId: 'LAB-A', claimId: 'C-501', code: '88305', dateOfService: '2026-10-01', amount: '250.00' },
     { id: 'CH-12', labId: 'LAB-A', claimId: 'C-501', code: '88342', dateOfService: '2026-10-01', amount: '150.00' },
     { id: 'CH-21', labId: 'LAB-A', claimId: 'C-502', code: '88305', dateOfService: '2026-10-01', amount: '300.00' },
@@ -70,10 +61,11 @@ export function createInitialSeed(): {
     { id: 'CH-41', labId: 'LAB-A', claimId: 'C-504', code: '88305', dateOfService: '2026-10-02', amount: '250.00' },
     { id: 'CH-42', labId: 'LAB-A', claimId: 'C-504', code: '88305', dateOfService: '2026-10-02', amount: '250.00' },
     { id: 'CH-51', labId: 'LAB-A', claimId: 'C-505', code: '88312', dateOfService: '2026-10-02', amount: '95.00' },
- 
+    { id: 'CH-61', labId: 'LAB-A', claimId: 'C-506', code: '88300', dateOfService: '2026-10-03', amount: '40.00' },
     { id: 'CH-701', labId: 'LAB-A', claimId: 'C-700', code: '80053', dateOfService: '2026-10-05', amount: '100.00' },
     { id: 'CH-702', labId: 'LAB-A', claimId: 'C-700', code: '80053', dateOfService: '2026-10-05', amount: '100.00' }
   ];
+
   const batches: Batch[] = [
     { id: 'B-104', labId: 'LAB-A', expectedAmount: '505.00', status: 'Open' },
     { id: 'B-105', labId: 'LAB-A', expectedAmount: '150.00', status: 'Posted' },
@@ -161,7 +153,7 @@ export function createInitialSeed(): {
       allocations: [],
       remark:
         num === 1
-          ? '<img src=x onerror=alert(1)> Stress batch remark'
+          ? 'Stress batch remark'
           : `Remark #${num}`,
       version: 1
     };
@@ -174,5 +166,4 @@ export function createInitialSeed(): {
   ];
 
   return { callerLabId, batches, charges, lines };
-
 }

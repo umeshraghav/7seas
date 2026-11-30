@@ -1,67 +1,59 @@
-const REGEX = /^(-)?(\d+)\.(\d{2})$/;
-
-
+const AMOUNT_REGEX = /^(-)?(\d+)\.(\d{2})$/;
 export function parseCents(s: string): number {
-    if (typeof s !== 'string') {
-        throw new Error('Inavalid amount type')
-    }
+  if (typeof s !== 'string') {
+    throw new Error(`Invalid amount type: ${typeof s}`);
+  }
+  const match = AMOUNT_REGEX.exec(s);
+  if (!match) {
+    throw new Error(`Invalid amount format: "${s}"`);
+  }
 
-    const match = REGEX.exec(s);
-    if (!match) {
-        throw new Error('Invalid amount format')
-    }
+  const isNegative = match[1] === '-';
+  const wholePart = match[2];
+  const fracPart = match[3];
 
-    const isNegative = match[1] === '-';
-    const wholePart = match[2];
-    const fracPart = match[3];
+  let cents = 0;
+  for (let i = 0; i < wholePart.length; i++) {
+    const digit = wholePart.charCodeAt(i) - 48;
+    cents = cents * 10 + digit;
+  }
 
+  const tens = fracPart.charCodeAt(0) - 48;
+  const ones = fracPart.charCodeAt(1) - 48;
+  cents = cents * 100 + tens * 10 + ones;
 
-    let cents = 0;
-    for (let i = 0; i < wholePart!.length; i++) {
-        const digit = wholePart?.charAt(i) - 48;
-        cents = cents * 10 + digit;
+  if (!Number.isSafeInteger(cents)) {
+    throw new Error(`Amount exceeds safe integer range: "${s}"`);
+  }
 
-    }
-
-    if (!Number.isSafeInteger(cents)) {
-        throw new Error('Inavlid Amount')
-    }
-    if (cents === 0) {
-        return 0;
-    }
-    return isNegative ? -cents : cents;
-
+  if (cents === 0) {
+    return 0;
+  }
+  return isNegative ? -cents : cents;
 }
-
-//formats 
-
 export function formatCents(c: number): string {
-    if (!Number.isInteger(c)) {
-        throw new Error('Expected integer cents')
-    }
+  if (!Number.isInteger(c)) {
+    throw new Error(`Expected integer cents, got: ${c}`);
+  }
 
-    const isNegative = c < 0;
-    const abs = Math.abs(c);
-    const whole = Math.floor(abs / 100);
-    const frac = abs % 100;
+  const isNegative = c < 0;
+  const abs = Math.abs(c);
+  const whole = Math.floor(abs / 100);
+  const frac = abs % 100;
 
-    const wholeFormatted = whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-    const fracFormatted = frac < 10 ? `0${frac}` : `${frac}`;
-    return `${isNegative ? '-' : ''}$${wholeFormatted}.${fracFormatted}`;
-}
+  const wholeFormatted = whole.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const fracFormatted = frac < 10 ? `0${frac}` : `${frac}`;
 
-
-//formate integer cents as two-decimal string
-
+  return `${isNegative ? '-' : ''}$${wholeFormatted}.${fracFormatted}`;
+} 
 export function formatApiCents(c: number): string {
-    if (!Number.isInteger(c)) {
-        throw new Error('Expected integer cents')
-    }
-    const isNegative = c < 0;
-    const abs = Math.abs(c);
-    const whole = Math.floor(abs / 100);
-    const frac = abs % 100;
-    const fracFormatted = frac < 10 ? `0${frac}` : `${frac}`;
-    return `${isNegative ? '-' : ''}${whole}.${fracFormatted}`;
-
+  if (!Number.isInteger(c)) {
+    throw new Error(`Expected integer cents, got: ${c}`);
+  }
+  const isNegative = c < 0;
+  const abs = Math.abs(c);
+  const whole = Math.floor(abs / 100);
+  const frac = abs % 100;
+  const fracFormatted = frac < 10 ? `0${frac}` : `${frac}`;
+  return `${isNegative ? '-' : ''}${whole}.${fracFormatted}`;
 }
